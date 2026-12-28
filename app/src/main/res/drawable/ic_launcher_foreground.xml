@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Calm dark obsidian ring with emerald focus check -->
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#10B981"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:pathData="M54,24 A30,30 0 1,1 26,64" />
+    <path android:fillColor="@android:color/transparent"
+        android:strokeColor="#34D399"
+        android:strokeWidth="6.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M40,55 L50,65 L70,42" />
+</vector>

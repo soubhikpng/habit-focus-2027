@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_today"
+        android:icon="@drawable/ic_check_circle"
+        android:title="@string/tab_today" />
+    <item
+        android:id="@+id/nav_focus"
+        android:icon="@drawable/ic_timer"
+        android:title="@string/tab_focus" />
+    <item
+        android:id="@+id/nav_win"
+        android:icon="@drawable/ic_journal"
+        android:title="@string/tab_win" />
+    <item
+        android:id="@+id/nav_safety"
+        android:icon="@drawable/ic_shield"
+        android:title="@string/tab_safety" />
+</menu>

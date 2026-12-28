@@ -1,0 +1,112 @@
+name: Build & Release Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Run unit tests (streak, timer, security, CSV/JSON)
+        run: gradle testDebugUnitTest --stacktrace
+
+      - name: Prepare Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+          else
+            # Generate an ephemeral signing key so the release APK is validly signed and installable
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/release.jks" \
+              -storepass habitfocus2027 \
+              -alias habitfocus \
+              -keypass habitfocus2027 \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=HabitFocus2027, OU=OfflineApp, O=Personal, L=Local, S=Local, C=IN"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=habitfocus2027" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=habitfocus" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=habitfocus2027" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build shrunk signed Release APK (R8 + shrinkResources)
+        run: |
+          gradle assembleRelease --stacktrace
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Found APK: $APK_PATH"
+          cp "$APK_PATH" Habit-Focus-2027.apk
+          ls -lh Habit-Focus-2027.apk
+
+      - name: Verify ZERO INTERNET permission in final APK
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name "aapt" | sort -V | tail -n 1)
+          echo "Checking permissions with $AAPT"
+          "$AAPT" dump permissions Habit-Focus-2027.apk | tee permissions.txt
+          if grep -qiE "android\.permission\.INTERNET|ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE" permissions.txt; then
+            echo "ERROR: Forbidden network permission found in release APK!"
+            exit 1
+          fi
+          echo "PASS: Zero internet/network permissions confirmed."
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Habit-Focus-2027-Release-APK
+          path: Habit-Focus-2027.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: "Habit & Focus 2027 v1.0.0 (100% Offline • Signed Release APK)"
+          body: |
+            Ultra-lightweight, **100% offline** native Android app (**Habit & Focus 2027**).
+            Zero backend, zero login, zero ads, zero analytics, and **zero `INTERNET` permission** (verified automatically by `aapt` in CI).
+
+            ### Highlights
+            - **Room SQLite** with append-only completion log + cached calm streak counters.
+            - **Timestamp-Accurate Focus Timer** (`25/5`, `50/10`, Custom) + optional keep-screen-awake.
+            - **1-Line Daily Win** (`Aaj ka 1 win`) with debounced search & month dot history.
+            - **Dark Obsidian & White Mode** toggle persisted locally.
+            - **Security Hardening** (from the 103-item production checklist & Kharcha & Udhaar):
+              - Verified zero `android.permission.INTERNET` / network permissions.
+              - `android:allowBackup="false"` + strict `data_extraction_rules.xml`.
+              - 5 MB JSON import cap, schema & bounds validation, prototype-key filtering.
+              - CSV formula-injection neutralization (CWE-1236) & RFC 4180 escaping.
+              - Optional Biometric / Device PIN App Lock & double-confirmed Delete All Data.
+            - **R8 Shrinking Enabled** (`minifyEnabled true`, `shrinkResources true`).
+
+            ### Install
+            Download **`Habit-Focus-2027.apk`** below and open it on your Android device (Android 8.0+).
+          files: Habit-Focus-2027.apk
+          prerelease: false
+          make_latest: "true"
