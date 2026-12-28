@@ -85,12 +85,10 @@ object StreakCalculator {
         }
 
         var current = 0
-        if (anchor != null) {
-            var cursor = anchor
-            while (dateSet.contains(cursor)) {
-                current++
-                cursor = cursor.minusDays(1)
-            }
+        var cursor = anchor
+        while (cursor != null && dateSet.contains(cursor)) {
+            current++
+            cursor = cursor.minusDays(1)
         }
 
         return HabitStats(
