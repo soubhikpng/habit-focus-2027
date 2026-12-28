@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Calm Light / White Theme -->
-    <color name="bg_void">#F4F7F6</color>
+    <!-- Warm Paper Daylight Theme (Light / White Mode) -->
+    <color name="bg_void">#F6F3EC</color>
     <color name="bg_surface">#FFFFFF</color>
-    <color name="bg_surface_2">#EAF0EE</color>
-    <color name="stroke_subtle">#D4E0DC</color>
+    <color name="bg_surface_2">#EDE8DD</color>
+    <color name="stroke_subtle">#D8D0C0</color>
 
-    <color name="text_primary">#0D1B18</color>
-    <color name="text_secondary">#47605A</color>
-    <color name="text_muted">#6A827C</color>
+    <color name="text_primary">#1C1F22</color>
+    <color name="text_secondary">#575D61</color>
+    <color name="text_muted">#7E8589</color>
 
-    <color name="accent">#059669</color>
-    <color name="accent_bright">#047857</color>
-    <color name="accent_soft">#1F059669</color>
+    <color name="accent">#B87514</color>
+    <color name="accent_bright">#9A600E</color>
+    <color name="accent_soft">#1FB87514</color>
     <color name="accent_on">#FFFFFF</color>
 
-    <color name="teal">#0F766E</color>
-    <color name="teal_soft">#1A0F766E</color>
+    <color name="teal">#2A7E86</color>
+    <color name="teal_soft">#1A2A7E86</color>
 
-    <color name="danger">#BE123C</color>
-    <color name="danger_soft">#1ABE123C</color>
+    <color name="danger">#B23A3A</color>
+    <color name="danger_soft">#1AB23A3A</color>
 </resources>

@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Habit &amp; Focus 2027 — Slate &amp; Amber Preview</title>
+<style>
+  :root {
+    --backdrop: #07090a;
+    --bg-void: #0e1113;
+    --bg-surface: #161b1f;
+    --bg-surface-2: #1e252a;
+    --stroke: #2a333a;
+    --text-primary: #f3f0e8;
+    --text-secondary: #a7b0b5;
+    --text-muted: #7a858c;
+    --accent: #e09f3e;
+    --accent-bright: #f2bc61;
+    --accent-soft: rgba(224, 159, 62, 0.16);
+    --accent-on: #181207;
+    --teal: #5fb0b7;
+    --danger: #d96b6b;
+    --radius: 16px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color-scheme: dark;
+  }
+  [data-theme="light"] {
+    --backdrop: #e9e4d8;
+    --bg-void: #f6f3ec;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #ede8dd;
+    --stroke: #d8d0c0;
+    --text-primary: #1c1f22;
+    --text-secondary: #575d61;
+    --text-muted: #7e8589;
+    --accent: #b87514;
+    --accent-bright: #9a600e;
+    --accent-soft: rgba(184, 117, 20, 0.12);
+    --accent-on: #ffffff;
+    --teal: #2a7e86;
+    --danger: #b23a3a;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: var(--backdrop);
+    color: var(--text-primary); font-family: var(--font);
+    display: flex; align-items: center; justify-content: center;
+    overscroll-behavior: none;
+    transition: background 180ms var(--ease-out);
+  }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .phone {
+    width: 100%; max-width: 412px; height: min(100dvh, 840px);
+    background: var(--bg-void); display: flex; flex-direction: column;
+    border-radius: 30px; overflow: hidden;
+    border: 1px solid var(--stroke);
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.42);
+    transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+  @media (max-width: 460px) {
+    .phone { border-radius: 0; border: none; height: 100dvh; }
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 16px 10px; background: var(--bg-void);
+  }
+  header .brand { display: flex; flex-direction: column; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+  header .ver { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; letter-spacing: 0.02em; }
+  .badge {
+    font-size: 10.5px; font-weight: 700; color: var(--accent);
+    background: var(--accent-soft); border: 1px solid var(--accent);
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  main {
+    flex: 1; overflow-y: auto; padding: 2px 16px 16px;
+    scrollbar-width: thin;
+  }
+  .screen { display: none; flex-direction: column; gap: 12px; }
+  .screen.active { display: flex; animation: enter 180ms var(--ease-out); }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen.active { animation: none; }
+    * { transition: none !important; }
+  }
+  .card {
+    background: var(--bg-surface); border: 1px solid var(--stroke);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .date-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 10px;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px; border: none;
+    background: transparent; color: var(--text-primary); cursor: pointer;
+    display: grid; place-items: center; font-size: 20px;
+    touch-action: manipulation; user-select: none;
+    transition: transform 90ms var(--ease-out), background 140ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: var(--bg-surface-2); }
+  }
+  .icon-btn:active { transform: scale(0.92); background: var(--bg-surface-2); }
+  .date-center { text-align: center; cursor: pointer; flex: 1; }
+  .date-center .d { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .date-center .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .habit-row {
+    display: flex; align-items: center; gap: 10px; padding: 12px;
+    background: var(--bg-surface); border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    transition: border-color 140ms var(--ease-out), transform 90ms var(--ease-out);
+  }
+  .habit-row.is-done { border-color: color-mix(in srgb, var(--accent) 45%, var(--stroke)); }
+  .check {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--text-muted); background: transparent;
+    color: var(--accent-on); cursor: pointer; display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; touch-action: manipulation;
+    transition: transform 100ms var(--ease-out), background 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  }
+  .check:active { transform: scale(0.9); }
+  .check.done { border-color: var(--accent); background: var(--accent); }
+  .habit-meta { flex: 1; min-width: 0; cursor: pointer; }
+  .habit-title {
+    font-size: 15px; font-weight: 700; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .habit-title.done { color: var(--accent); }
+  .habit-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+  .arrows { display: flex; gap: 2px; }
+  .arrow-btn {
+    width: 28px; height: 32px; border: none; background: transparent;
+    color: var(--text-muted); cursor: pointer; border-radius: 8px; font-size: 14px;
+    touch-action: manipulation;
+  }
+  .arrow-btn:active { transform: scale(0.9); background: var(--bg-surface-2); }
+  .row { display: flex; gap: 8px; }
+  button.btn {
+    height: 46px; border-radius: 12px; border: 1px solid transparent;
+    font-weight: 700; font-size: 14px; cursor: pointer; padding: 0 16px;
+    background: var(--accent); color: var(--accent-on); flex: 1;
+    touch-action: manipulation; user-select: none;
+    transition: transform 90ms var(--ease-out), opacity 120ms var(--ease-out);
+  }
+  button.btn:active { transform: scale(0.97); }
+  button.btn.secondary {
+    background: var(--bg-surface-2); color: var(--text-primary); border-color: var(--stroke);
+  }
+  button.btn.outline {
+    background: transparent; color: var(--text-primary); border-color: var(--stroke);
+  }
+  button.btn.danger {
+    background: transparent; color: var(--danger); border-color: var(--danger);
+  }
+  button.btn.sm { height: 38px; font-size: 13px; border-radius: 10px; }
+  input[type="text"] {
+    width: 100%; height: 46px; border-radius: 12px;
+    border: 1px solid var(--stroke); background: var(--bg-surface-2);
+    color: var(--text-primary); padding: 0 12px; font-size: 16px; outline: none;
+    transition: border-color 140ms var(--ease-out);
+  }
+  input:focus { border-color: var(--accent); }
+  /* Chronometer Focus ring */
+  .ring-wrap {
+    position: relative; width: 244px; height: 244px; margin: 10px auto;
+    display: grid; place-items: center;
+  }
+  .ring-wrap svg { width: 244px; height: 244px; }
+  .ring-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-phase { font-size: 11px; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.08em; }
+  .ring-clock { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 4px 0; letter-spacing: -0.02em; }
+  .ring-status { font-size: 11.5px; color: var(--text-muted); }
+  /* Switch */
+  .switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .switch-row .t { font-size: 14.5px; font-weight: 700; }
+  .switch-row .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: var(--bg-surface-2);
+    border: 1px solid var(--stroke); border-radius: 999px; cursor: pointer;
+    transition: background 150ms var(--ease-out);
+  }
+  .slider::before {
+    content: ""; position: absolute; left: 3px; top: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--text-secondary); transition: transform 150ms var(--ease-out);
+  }
+  .toggle input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked + .slider::before {
+    transform: translateX(20px); background: var(--accent-on);
+  }
+  /* Month dots */
+  .dots-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+    margin-top: 8px; justify-items: center;
+  }
+  .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--stroke); cursor: pointer;
+    transition: transform 90ms var(--ease-out);
+  }
+  .dot:active { transform: scale(0.85); }
+  .dot.filled { background: var(--accent); }
+  .dot.today { box-shadow: 0 0 0 2.5px var(--bg-surface), 0 0 0 4.5px var(--teal); }
+  .win-item .wd { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+  .win-item .wt { font-size: 14px; margin-top: 2px; }
+  /* Bottom nav */
+  nav {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--bg-surface); border-top: 1px solid var(--stroke);
+    padding: 6px 4px 10px;
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 0; cursor: pointer; font-size: 11px; font-weight: 700;
+    touch-action: manipulation; user-select: none;
+    transition: color 140ms var(--ease-out), transform 90ms var(--ease-out);
+  }
+  .nav-btn:active { transform: scale(0.94); }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .toast {
+    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    background: var(--text-primary); color: var(--bg-void);
+    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-out); z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; padding: 24px 16px; }
+  .empty h2 { margin: 0; font-size: 16.5px; font-weight: 800; }
+  .empty p { margin: 6px 0 14px; font-size: 13px; color: var(--text-secondary); }
+  .meta-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
+  .palette-chips { display: flex; gap: 6px; margin-top: 8px; }
+  .swatch { width: 18px; height: 18px; border-radius: 6px; border: 1px solid var(--stroke); }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="brand">
+      <h1>Habit &amp; Focus 2027</h1>
+      <span class="ver">v1.1.0 • Slate &amp; Amber Edition</span>
+    </div>
+    <span class="badge">Offline • Local Only</span>
+  </header>
+
+  <main>
+    <!-- SCREEN 1: TODAY -->
+    <section id="s-today" class="screen active">
+      <div class="card date-bar">
+        <button class="icon-btn" id="prevDate" title="Previous day">‹</button>
+        <div class="date-center" id="jumpToday" title="Jump to Today">
+          <div class="d tnum" id="dateLabel">Today</div>
+          <div class="s tnum" id="streakLabel">0/0 done • calm streak 0d</div>
+        </div>
+        <button class="icon-btn" id="nextDate" title="Next day">›</button>
+      </div>
+
+      <div id="emptyState" class="card empty" style="display:none;">
+        <h2>Start calm, start small</h2>
+        <p>Add these 3 starter habits in one tap, or create your own below.</p>
+        <button class="btn" id="addStarters">Add Water, Reading &amp; Walk</button>
+      </div>
+
+      <div id="habitList" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <div class="row" style="margin-top:4px;">
+        <button class="btn outline" id="toggleArchive" style="flex:0 0 auto;">Archived</button>
+        <button class="btn" id="addHabitBtn">Add Habit</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: FOCUS -->
+    <section id="s-focus" class="screen">
+      <div class="row">
+        <button class="btn secondary sm tnum" data-preset="25,5">25/5</button>
+        <button class="btn secondary sm tnum" data-preset="50,10">50/10</button>
+        <button class="btn outline sm" id="customPreset">Custom</button>
+      </div>
+
+      <div class="ring-wrap">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <g id="dialTicks"></g>
+          <circle cx="120" cy="120" r="98" stroke="var(--stroke)" stroke-width="10" fill="none"></circle>
+          <circle id="ringArc" cx="120" cy="120" r="98" stroke="var(--accent)" stroke-width="10"
+            stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="615.75"
+            transform="rotate(-90 120 120)"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-phase tnum" id="focusPhase">FOCUS • 25/5</div>
+          <div class="ring-clock tnum" id="timerClock">25:00</div>
+          <div class="ring-status" id="timerStatus">Ready</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="timerPrimary">Start</button>
+        <button class="btn outline" id="timerReset" style="flex:0 0 auto;">Reset</button>
+      </div>
+
+      <div class="card switch-row">
+        <div>
+          <div class="t">Keep screen awake</div>
+          <div class="s">During active focus session</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="keepAwake" checked /><span class="slider"></span></label>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14.5px; font-weight:700;">Today's Focus Log</div>
+        <div id="focusSummary" class="tnum" style="font-size:13.5px; font-weight:700; color:var(--accent); margin-top:4px;">0 sessions • 0 min focused</div>
+        <div id="focusLog" class="meta-note tnum" style="margin-top:6px;">No completed sessions yet today.</div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: 1-LINE WIN -->
+    <section id="s-win" class="screen">
+      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+        <div style="font-size:14.5px; font-weight:700;" id="winHeader">Today's 1-Line Win</div>
+        <input type="text" id="winInput" maxlength="200" placeholder="Aaj ka 1 win… (single line)" />
+        <button class="btn sm" id="saveWinBtn">Save Win</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary);" id="monthLabel">Month Dot History</div>
+        <div class="dots-grid" id="monthDots"></div>
+      </div>
+
+      <input type="text" id="winSearch" placeholder="Search wins by word or YYYY-MM-DD…" />
+      <div id="winList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </section>
+
+    <!-- SCREEN 4: SAFETY -->
+    <section id="s-safety" class="screen">
+      <div class="card switch-row">
+        <div>
+          <div class="t">Slate Dark Mode</div>
+          <div class="s">Toggle Warm Slate Notebook &amp; Warm Paper Daylight</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="darkModeToggle" checked /><span class="slider"></span></label>
+      </div>
+
+      <div class="card switch-row">
+        <div>
+          <div class="t">Local App Lock</div>
+          <div class="s">Android BiometricPrompt (PIN / pattern / biometrics)</div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="appLockToggle" /><span class="slider"></span></label>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:14.5px; font-weight:700;">Backup &amp; Portability (SAF)</div>
+        <div id="storageStats" class="meta-note tnum">Local preview storage ready</div>
+        <button class="btn sm" id="exportJsonBtn">Export Full Backup (JSON)</button>
+        <button class="btn secondary sm" id="exportCsvBtn">Export History (Safe CSV)</button>
+      </div>
+
+      <div class="card">
+        <div style="font-size:14px; font-weight:700; color:var(--accent);">Design System &amp; Security Audit</div>
+        <p class="meta-note" style="margin:6px 0 0;">
+          Redesigned with <strong>Frontend Design + Impeccable + Emil Design Eng + Mobile-Native</strong> skills.
+          Theme: <strong>Warm Slate &amp; Brass Amber</strong> (Dark) / <strong>Warm Paper</strong> (Light).
+          Real APK: <strong>zero INTERNET permission</strong>, Room SQLite append-only log, 5 MB import cap, CWE-1236 CSV protection.
+        </p>
+        <div class="palette-chips" title="Active theme tokens">
+          <div class="swatch" style="background:var(--bg-void)"></div>
+          <div class="swatch" style="background:var(--bg-surface)"></div>
+          <div class="swatch" style="background:var(--accent)"></div>
+          <div class="swatch" style="background:var(--teal)"></div>
+          <div class="swatch" style="background:var(--text-primary)"></div>
+        </div>
+      </div>
+
+      <button class="btn danger" id="deleteAllBtn">Delete All Local Data</button>
+    </section>
+  </main>
+
+  <nav>
+    <button class="nav-btn active" data-tab="today">
+      <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" data-tab="focus">
+      <svg viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>
+      <span>Focus</span>
+    </button>
+    <button class="nav-btn" data-tab="win">
+      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>1-Line</span>
+    </button>
+    <button class="nav-btn" data-tab="safety">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>Safety</span>
+    </button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Draw 12 subtle chronometer dial ticks
+(function buildDialTicks() {
+  const g = document.getElementById('dialTicks');
+  const cx = 120, cy = 120, inner = 80, outer = 86;
+  for (let i = 0; i < 12; i++) {
+    const rad = (i * 30 - 90) * Math.PI / 180;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', (cx + Math.cos(rad) * inner).toFixed(2));
+    line.setAttribute('y1', (cy + Math.sin(rad) * inner).toFixed(2));
+    line.setAttribute('x2', (cx + Math.cos(rad) * outer).toFixed(2));
+    line.setAttribute('y2', (cy + Math.sin(rad) * outer).toFixed(2));
+    line.setAttribute('stroke', 'var(--text-muted)');
+    line.setAttribute('stroke-width', i % 3 === 0 ? '2.2' : '1.4');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('opacity', i % 3 === 0 ? '0.8' : '0.4');
+    g.appendChild(line);
+  }
+})();
+
+const KEY = 'hf2027_preview_v1';
+const CIRC = 2 * Math.PI * 98;
+const iso = (d) => d.toISOString().slice(0, 10);
+let selectedDate = new Date();
+let showingArchived = false;
+let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+  theme: 'dark',
+  habits: [],
+  logs: [],
+  sessions: [],
+  wins: [],
+  timer: { phase: 'IDLE', isBreak: false, preset: '25/5', fMin: 25, bMin: 5, dur: 25*60000, start: 0, rem: 25*60000 }
+};
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const toast = (m) => {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 1800);
+};
+document.documentElement.dataset.theme = state.theme;
+document.getElementById('darkModeToggle').checked = state.theme !== 'light';
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('s-' + btn.dataset.tab).classList.add('active');
+    renderAll();
+  };
+});
+
+function completedDatesFor(hid) {
+  const map = {};
+  state.logs.filter(l => l.hid === hid).forEach(l => map[l.date] = l.action === 'COMPLETE');
+  return Object.keys(map).filter(d => map[d]);
+}
+function calmStreak(hid) {
+  const set = new Set(completedDatesFor(hid));
+  const cur = new Date();
+  if (!set.has(iso(cur))) cur.setDate(cur.getDate() - 1);
+  let s = 0;
+  while (set.has(iso(cur))) { s++; cur.setDate(cur.getDate() - 1); }
+  return s;
+}
+
+function renderToday() {
+  const dIso = iso(selectedDate);
+  const isToday = dIso === iso(new Date());
+  document.getElementById('dateLabel').textContent = isToday
+    ? 'Today • ' + selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+    : selectedDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const list = state.habits.filter(h => !!h.archived === showingArchived);
+  const empty = document.getElementById('emptyState');
+  const container = document.getElementById('habitList');
+  container.innerHTML = '';
+  empty.style.display = (!showingArchived && list.length === 0) ? 'block' : 'none';
+  let doneCount = 0, bestCur = 0;
+  list.forEach((h, idx) => {
+    const dates = completedDatesFor(h.id);
+    const done = dates.includes(dIso);
+    if (done) doneCount++;
+    const st = calmStreak(h.id);
+    if (st > bestCur) bestCur = st;
+    const row = document.createElement('div');
+    row.className = 'habit-row' + (done ? ' is-done' : '');
+    row.innerHTML = `
+      <button class="check ${done ? 'done' : ''}" aria-label="Toggle">${done ? '✓' : ''}</button>
+      <div class="habit-meta">
+        <div class="habit-title ${done ? 'done' : ''}"></div>
+        <div class="habit-sub tnum">${st > 0 ? st + 'd calm streak • ' : ''}${dates.length} total</div>
+      </div>
+      <div class="arrows">
+        ${!showingArchived && idx > 0 ? '<button class="arrow-btn up">↑</button>' : ''}
+        ${!showingArchived && idx < list.length - 1 ? '<button class="arrow-btn dn">↓</button>' : ''}
+      </div>`;
+    row.querySelector('.habit-title').textContent = h.title;
+    row.querySelector('.check').onclick = () => {
+      if (showingArchived) return;
+      state.logs.push({ hid: h.id, date: dIso, action: done ? 'UNDO' : 'COMPLETE', ts: Date.now() });
+      save(); renderToday();
+    };
+    row.querySelector('.habit-meta').onclick = () => {
+      const action = prompt(`Edit title (or type "archive" to ${h.archived ? 'restore' : 'archive'}):`, h.title);
+      if (!action) return;
+      if (action.toLowerCase() === 'archive') { h.archived = !h.archived; }
+      else { h.title = action.trim().slice(0, 120); }
+      save(); renderToday();
+    };
+    const up = row.querySelector('.up'), dn = row.querySelector('.dn');
+    if (up) up.onclick = () => { const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx - 1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
+    if (dn) dn.onclick = () => { const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx + 1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
+    container.appendChild(row);
+  });
+  document.getElementById('streakLabel').textContent = showingArchived
+    ? `${list.length} archived`
+    : `${doneCount}/${list.length} done • calm streak ${bestCur}d`;
+}
+document.getElementById('prevDate').onclick = () => { selectedDate.setDate(selectedDate.getDate() - 1); renderAll(); };
+document.getElementById('nextDate').onclick = () => { selectedDate.setDate(selectedDate.getDate() + 1); renderAll(); };
+document.getElementById('jumpToday').onclick = () => { selectedDate = new Date(); renderAll(); };
+document.getElementById('addStarters').onclick = () => {
+  ['Drink Water', 'Read 15 Minutes', 'Evening Walk'].forEach(t => state.habits.push({ id: crypto.randomUUID(), title: t, archived: false }));
+  save(); renderToday(); toast('3 starter habits added');
+};
+document.getElementById('addHabitBtn').onclick = () => {
+  const t = prompt('New habit name:');
+  if (!t || !t.trim()) return;
+  state.habits.push({ id: crypto.randomUUID(), title: t.trim().slice(0, 120), archived: false });
+  save(); renderToday();
+};
+document.getElementById('toggleArchive').onclick = (e) => {
+  showingArchived = !showingArchived;
+  e.target.textContent = showingArchived ? 'Active' : 'Archived';
+  renderToday();
+};
+
+function remMs() {
+  const t = state.timer;
+  if (t.phase === 'RUNNING') return Math.max(0, t.dur - Math.max(0, Date.now() - t.start));
+  return Math.max(0, t.rem);
+}
+function renderFocus() {
+  const t = state.timer, r = remMs();
+  const s = Math.ceil(r / 1000);
+  document.getElementById('timerClock').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  document.getElementById('focusPhase').textContent = `${t.isBreak ? 'BREAK' : 'FOCUS'} • ${t.preset}`;
+  document.getElementById('timerPrimary').textContent = t.phase === 'RUNNING' ? 'Pause' : (t.phase === 'PAUSED' ? 'Resume' : 'Start');
+  document.getElementById('timerStatus').textContent = t.phase === 'RUNNING' ? 'Running (timestamp-accurate)' : (t.phase === 'PAUSED' ? 'Paused' : 'Ready');
+  const frac = t.dur > 0 ? Math.min(1, Math.max(0, (t.dur - r) / t.dur)) : 0;
+  const arc = document.getElementById('ringArc');
+  arc.style.strokeDashoffset = String(CIRC * (1 - frac));
+  arc.setAttribute('stroke', t.isBreak ? 'var(--teal)' : 'var(--accent)');
+  const today = iso(new Date());
+  const todays = state.sessions.filter(x => x.date === today && !x.isBreak);
+  const mins = todays.reduce((a, b) => a + b.min, 0);
+  document.getElementById('focusSummary').textContent = `${todays.length} sessions • ${mins} min focused`;
+  document.getElementById('focusLog').textContent = todays.length ? todays.slice(0, 5).map(x => `• ${x.min} min (${x.preset})`).join('\n') : 'No completed sessions yet today.';
+  if (t.phase === 'RUNNING' && r <= 0) {
+    state.sessions.unshift({ date: today, min: Math.round(t.dur / 60000), preset: t.preset, isBreak: t.isBreak });
+    const nextB = !t.isBreak;
+    const nd = (nextB ? t.bMin : t.fMin) * 60000;
+    state.timer = { ...t, phase: 'IDLE', isBreak: nextB, dur: nd, rem: nd, start: 0 };
+    save(); toast(t.isBreak ? 'Break complete' : 'Focus session saved');
+  }
+}
+setInterval(() => { if (state.timer.phase === 'RUNNING') renderFocus(); }, 250);
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.onclick = () => {
+    const [f, b] = btn.dataset.preset.split(',').map(Number);
+    state.timer = { phase: 'IDLE', isBreak: false, preset: `${f}/${b}`, fMin: f, bMin: b, dur: f*60000, rem: f*60000, start: 0 };
+    save(); renderFocus();
+  };
+});
+document.getElementById('customPreset').onclick = () => {
+  const f = Math.min(180, Math.max(1, Number(prompt('Focus minutes (1-180):', state.timer.fMin)) || 25));
+  const b = Math.min(60, Math.max(1, Number(prompt('Break minutes (1-60):', state.timer.bMin)) || 5));
+  state.timer = { phase: 'IDLE', isBreak: false, preset: `${f}/${b}`, fMin: f, bMin: b, dur: f*60000, rem: f*60000, start: 0 };
+  save(); renderFocus();
+};
+document.getElementById('timerPrimary').onclick = () => {
+  const t = state.timer;
+  if (t.phase === 'RUNNING') { t.rem = remMs(); t.phase = 'PAUSED'; t.start = 0; }
+  else { t.dur = Math.max(1000, t.rem); t.start = Date.now(); t.phase = 'RUNNING'; }
+  save(); renderFocus();
+};
+document.getElementById('timerReset').onclick = () => {
+  const t = state.timer;
+  state.timer = { ...t, phase: 'IDLE', isBreak: false, dur: t.fMin*60000, rem: t.fMin*60000, start: 0 };
+  save(); renderFocus();
+};
+
+function renderWins() {
+  const dIso = iso(selectedDate);
+  const ym = dIso.slice(0, 7);
+  document.getElementById('winHeader').textContent = dIso === iso(new Date()) ? "Today's 1-Line Win" : `1-Line Win • ${dIso}`;
+  document.getElementById('monthLabel').textContent = selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' Dot History';
+  const existing = state.wins.find(w => w.date === dIso);
+  document.getElementById('winInput').value = existing ? existing.text : '';
+  const dots = document.getElementById('monthDots');
+  dots.innerHTML = '';
+  const y = selectedDate.getFullYear(), m = selectedDate.getMonth();
+  const days = new Date(y, m + 1, 0).getDate();
+  const filled = new Set(state.wins.filter(w => w.date.startsWith(ym)).map(w => Number(w.date.slice(8, 10))));
+  for (let d = 1; d <= days; d++) {
+    const el = document.createElement('div');
+    el.className = 'dot' + (filled.has(d) ? ' filled' : '') + (d === selectedDate.getDate() ? ' today' : '');
+    el.title = `${ym}-${String(d).padStart(2,'0')}`;
+    el.onclick = () => { selectedDate = new Date(y, m, d); renderWins(); };
+    dots.appendChild(el);
+  }
+  const q = document.getElementById('winSearch').value.trim().toLowerCase();
+  const list = state.wins.filter(w => !q || w.text.toLowerCase().includes(q) || w.date.includes(q))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const wl = document.getElementById('winList');
+  wl.innerHTML = '';
+  list.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'card win-item';
+    el.innerHTML = `<div class="wd tnum"></div><div class="wt"></div>`;
+    el.querySelector('.wd').textContent = w.date;
+    el.querySelector('.wt').textContent = w.text;
+    wl.appendChild(el);
+  });
+}
+document.getElementById('saveWinBtn').onclick = () => {
+  const txt = document.getElementById('winInput').value.trim().slice(0, 200);
+  if (!txt) return toast('Write one calm line first');
+  const dIso = iso(selectedDate);
+  const idx = state.wins.findIndex(w => w.date === dIso);
+  if (idx >= 0) state.wins[idx].text = txt; else state.wins.push({ date: dIso, text: txt });
+  save(); renderWins(); toast('Saved 1-line win');
+};
+document.getElementById('winSearch').oninput = () => {
+  clearTimeout(window._st); window._st = setTimeout(renderWins, 150);
+};
+
+document.getElementById('darkModeToggle').onchange = (e) => {
+  state.theme = e.target.checked ? 'dark' : 'light';
+  document.documentElement.dataset.theme = state.theme;
+  save();
+};
+function renderSafety() {
+  document.getElementById('storageStats').textContent =
+    `${state.habits.length} habits • ${state.logs.length} logs • ${state.sessions.length} focus • ${state.wins.length} wins`;
+}
+const download = (name, text, mime) => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+  a.download = name; a.click();
+};
+const csvCell = (v) => {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+document.getElementById('exportJsonBtn').onclick = () => {
+  download(`habit-focus-2027-backup-${iso(new Date())}.json`, JSON.stringify({ app: 'Habit & Focus 2027', schemaVersion: 1, data: state }, null, 2), 'application/json');
+  toast('JSON backup exported');
+};
+document.getElementById('exportCsvBtn').onclick = () => {
+  const rows = [['Type','Date','Title','Action'], ...state.logs.map(l => ['HabitLog', l.date, (state.habits.find(h=>h.id===l.hid)||{}).title || 'Archived', l.action])];
+  download(`habit-focus-2027-history-${iso(new Date())}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
+  toast('Safe CSV exported');
+};
+document.getElementById('deleteAllBtn').onclick = () => {
+  if (!confirm('Delete all local preview data?')) return;
+  if (!confirm('Final confirmation: this cannot be undone.')) return;
+  state.habits = []; state.logs = []; state.sessions = []; state.wins = [];
+  save(); renderAll(); toast('All local data deleted');
+};
+
+function renderAll() { renderToday(); renderFocus(); renderWins(); renderSafety(); }
+renderAll();
+</script>
+</body>
+</html>

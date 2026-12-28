@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Calm High-Contrast Dark Obsidian Theme (Default) -->
-    <color name="bg_void">#070A0B</color>
-    <color name="bg_surface">#0F1517</color>
-    <color name="bg_surface_2">#161F22</color>
-    <color name="stroke_subtle">#243236</color>
+    <!-- Warm Slate Notebook Theme (Dark Mode Default) -->
+    <color name="bg_void">#0E1113</color>
+    <color name="bg_surface">#161B1F</color>
+    <color name="bg_surface_2">#1E252A</color>
+    <color name="stroke_subtle">#2A333A</color>
 
-    <color name="text_primary">#F2F7F5</color>
-    <color name="text_secondary">#A2B8B3</color>
-    <color name="text_muted">#7C9590</color>
+    <color name="text_primary">#F3F0E8</color>
+    <color name="text_secondary">#A7B0B5</color>
+    <color name="text_muted">#7A858C</color>
 
-    <color name="accent">#10B981</color>
-    <color name="accent_bright">#34D399</color>
-    <color name="accent_soft">#2610B981</color>
-    <color name="accent_on">#052319</color>
+    <color name="accent">#E09F3E</color>
+    <color name="accent_bright">#F2BC61</color>
+    <color name="accent_soft">#26E09F3E</color>
+    <color name="accent_on">#181207</color>
 
-    <color name="teal">#2DD4BF</color>
-    <color name="teal_soft">#222DD4BF</color>
+    <color name="teal">#5FB0B7</color>
+    <color name="teal_soft">#225FB0B7</color>
 
-    <color name="danger">#FB7185</color>
-    <color name="danger_soft">#24F43F5E</color>
+    <color name="danger">#D96B6B</color>
+    <color name="danger_soft">#24D96B6B</color>
 </resources>
