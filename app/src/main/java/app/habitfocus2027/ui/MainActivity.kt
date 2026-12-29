@@ -28,6 +28,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import app.habitfocus2027.BuildConfig
 import app.habitfocus2027.HabitFocusApp
 import app.habitfocus2027.R
+import app.habitfocus2027.audio.SoundEngine
 import app.habitfocus2027.data.AppDatabase
 import app.habitfocus2027.data.BackupSecurity
 import app.habitfocus2027.data.DailyWinEntity
@@ -65,6 +66,7 @@ class MainActivity : AppCompatActivity() {
 
     private var timerState: TimerCalculator.TimerState = TimerCalculator.TimerState()
     private val uiHandler = Handler(Looper.getMainLooper())
+    private var lastTickSecond: Long = -1L
     private var searchJob: Job? = null
     private var appUnlockedThisSession = false
 
@@ -73,11 +75,19 @@ class MainActivity : AppCompatActivity() {
     private val timerTickRunnable = object : Runnable {
         override fun run() {
             if (timerState.phase == TimerCalculator.PHASE_RUNNING) {
+                val remMs = TimerCalculator.remainingMs(timerState, System.currentTimeMillis())
+                val sec = (remMs + 999L) / 1000L
+                if (sec != lastTickSecond && sec > 0L) {
+                    lastTickSecond = sec
+                    if (prefs.soundEnabled && prefs.tickSoundEnabled) {
+                        SoundEngine.playTick()
+                    }
+                }
                 renderTimerUi()
                 if (TimerCalculator.isFinished(timerState, System.currentTimeMillis())) {
                     onTimerCompleted()
                 } else {
-                    uiHandler.postDelayed(this, 250L)
+                    uiHandler.postDelayed(this, 200L)
                 }
             }
         }
@@ -325,8 +335,11 @@ class MainActivity : AppCompatActivity() {
         val dateIso = selectedDate.toString()
         lifecycleScope.launch {
             try {
-                withContext(Dispatchers.IO) {
+                val isNowCompleted = withContext(Dispatchers.IO) {
                     db.toggleHabitCompletion(item.habit.id, dateIso)
+                }
+                if (prefs.soundEnabled) {
+                    if (isNowCompleted) SoundEngine.playCheck() else SoundEngine.playUncheck()
                 }
                 loadHabits()
             } finally {
@@ -547,11 +560,13 @@ class MainActivity : AppCompatActivity() {
             }
             val nextIsBreak = !finished.isBreak
             timerState = TimerCalculator.reset(finished, toBreak = nextIsBreak)
+            lastTickSecond = -1L
             prefs.saveTimerState(timerState)
+            if (prefs.soundEnabled) SoundEngine.playBell()
             updateKeepScreenOn()
             renderTimerUi()
             loadFocusStats()
-            toast(if (finished.isBreak) "Break complete. Ready to focus." else "Focus session saved.")
+            toast(if (finished.isBreak) "Break done." else "Session saved.")
         }
     }
 

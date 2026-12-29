@@ -101,6 +101,14 @@ class PrefsStore(context: Context) {
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, true)
         set(value) = prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
 
+    var soundEnabled: Boolean
+        get() = prefs.getBoolean(KEY_SOUND_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_SOUND_ENABLED, value).apply()
+
+    var tickSoundEnabled: Boolean
+        get() = prefs.getBoolean(KEY_TICK_SOUND, true)
+        set(value) = prefs.edit().putBoolean(KEY_TICK_SOUND, value).apply()
+
     fun saveTimerState(state: TimerCalculator.TimerState) {
         prefs.edit()
             .putString(KEY_TIMER_PHASE, state.phase)
@@ -142,6 +150,8 @@ class PrefsStore(context: Context) {
         private const val KEY_THEME = "theme_mode"
         private const val KEY_APP_LOCK = "app_lock_enabled"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_SOUND_ENABLED = "sound_enabled"
+        private const val KEY_TICK_SOUND = "tick_sound_enabled"
 
         private const val KEY_TIMER_PHASE = "timer_phase"
         private const val KEY_TIMER_BREAK = "timer_is_break"

@@ -3,459 +3,615 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Habit &amp; Focus 2027 — Slate &amp; Amber Preview</title>
+<title>Habit &amp; Focus</title>
 <style>
   :root {
-    --backdrop: #07090a;
-    --bg-void: #0e1113;
-    --bg-surface: #161b1f;
-    --bg-surface-2: #1e252a;
-    --stroke: #2a333a;
-    --text-primary: #f3f0e8;
-    --text-secondary: #a7b0b5;
-    --text-muted: #7a858c;
+    --outer: #09090b;
+    --bg: #111113;
+    --surface: #18181b;
+    --surface-2: #222226;
+    --hairline: rgba(244, 244, 245, 0.08);
+    --ink: #f4f4f5;
+    --ink-2: #a1a1aa;
+    --ink-3: #6e6e77;
     --accent: #e09f3e;
-    --accent-bright: #f2bc61;
-    --accent-soft: rgba(224, 159, 62, 0.16);
-    --accent-on: #181207;
-    --teal: #5fb0b7;
-    --danger: #d96b6b;
-    --radius: 16px;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --accent-ink: #161005;
+    --break: #5fb0b7;
+    --danger: #e06c6c;
+    --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     color-scheme: dark;
   }
   [data-theme="light"] {
-    --backdrop: #e9e4d8;
-    --bg-void: #f6f3ec;
-    --bg-surface: #ffffff;
-    --bg-surface-2: #ede8dd;
-    --stroke: #d8d0c0;
-    --text-primary: #1c1f22;
-    --text-secondary: #575d61;
-    --text-muted: #7e8589;
+    --outer: #e4e4e7;
+    --bg: #f6f6f7;
+    --surface: #ffffff;
+    --surface-2: #ececef;
+    --hairline: rgba(24, 24, 27, 0.09);
+    --ink: #141417;
+    --ink-2: #52525b;
+    --ink-3: #8a8a93;
     --accent: #b87514;
-    --accent-bright: #9a600e;
-    --accent-soft: rgba(184, 117, 20, 0.12);
-    --accent-on: #ffffff;
-    --teal: #2a7e86;
-    --danger: #b23a3a;
+    --accent-ink: #ffffff;
+    --break: #23747c;
+    --danger: #b83b3b;
     color-scheme: light;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; height: 100%; background: var(--backdrop);
-    color: var(--text-primary); font-family: var(--font);
-    display: flex; align-items: center; justify-content: center;
+    margin: 0; height: 100%; background: var(--outer); color: var(--ink);
+    font-family: var(--font); display: flex; align-items: center; justify-content: center;
     overscroll-behavior: none;
-    transition: background 180ms var(--ease-out);
   }
   .tnum { font-variant-numeric: tabular-nums; }
-  .phone {
-    width: 100%; max-width: 412px; height: min(100dvh, 840px);
-    background: var(--bg-void); display: flex; flex-direction: column;
-    border-radius: 30px; overflow: hidden;
-    border: 1px solid var(--stroke);
-    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.42);
-    transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+
+  .app {
+    width: 100%; max-width: 412px; height: min(100dvh, 844px);
+    background: var(--bg); display: flex; flex-direction: column;
+    border-radius: 32px; overflow: hidden; border: 1px solid var(--hairline);
+    box-shadow: 0 32px 80px rgba(0,0,0,0.45);
   }
   @media (max-width: 460px) {
-    .phone { border-radius: 0; border: none; height: 100dvh; }
+    .app { border-radius: 0; border: none; height: 100dvh; }
   }
+
+  /* Quiet minimal top bar */
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 16px 16px 10px; background: var(--bg-void);
+    padding: 20px 20px 12px;
   }
-  header .brand { display: flex; flex-direction: column; }
-  header h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
-  header .ver { font-size: 10.5px; color: var(--text-muted); margin-top: 1px; letter-spacing: 0.02em; }
-  .badge {
-    font-size: 10.5px; font-weight: 700; color: var(--accent);
-    background: var(--accent-soft); border: 1px solid var(--accent);
-    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  header h1 {
+    margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em;
   }
+  .offline-dot {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 500; color: var(--ink-3);
+  }
+  .offline-dot::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  }
+
   main {
-    flex: 1; overflow-y: auto; padding: 2px 16px 16px;
-    scrollbar-width: thin;
+    flex: 1; overflow-y: auto; padding: 0 20px 20px; scrollbar-width: none;
   }
-  .screen { display: none; flex-direction: column; gap: 12px; }
-  .screen.active { display: flex; animation: enter 180ms var(--ease-out); }
-  @keyframes enter {
-    from { opacity: 0; transform: translateY(6px); }
+  main::-webkit-scrollbar { display: none; }
+
+  .screen { display: none; flex-direction: column; gap: 16px; }
+  .screen.active { display: flex; animation: fadeIn 180ms var(--ease); }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @media (prefers-reduced-motion: reduce) {
     .screen.active { animation: none; }
     * { transition: none !important; }
   }
-  .card {
-    background: var(--bg-surface); border: 1px solid var(--stroke);
-    border-radius: var(--radius); padding: 14px;
-  }
-  .date-bar {
+
+  /* Date strip — flat, hairline, zero box clutter */
+  .date-strip {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 10px;
+    padding: 8px 0 12px; border-bottom: 1px solid var(--hairline);
   }
+  .date-main { cursor: pointer; display: flex; align-items: baseline; gap: 10px; }
+  .date-main .day { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+  .date-main .ratio { font-size: 13px; color: var(--ink-3); font-weight: 500; }
   .icon-btn {
-    width: 38px; height: 38px; border-radius: 10px; border: none;
-    background: transparent; color: var(--text-primary); cursor: pointer;
-    display: grid; place-items: center; font-size: 20px;
-    touch-action: manipulation; user-select: none;
-    transition: transform 90ms var(--ease-out), background 140ms var(--ease-out);
+    width: 38px; height: 38px; border-radius: 12px; border: none;
+    background: transparent; color: var(--ink-2); cursor: pointer;
+    display: grid; place-items: center; touch-action: manipulation;
+    transition: transform 90ms var(--ease), background 140ms var(--ease), color 140ms var(--ease);
   }
-  @media (hover: hover) and (pointer: fine) {
-    .icon-btn:hover { background: var(--bg-surface-2); }
+  .icon-btn:active { transform: scale(0.92); background: var(--surface-2); color: var(--ink); }
+  .icon-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Habits list — spacious rows on 4px grid */
+  .list { display: flex; flex-direction: column; }
+  .habit {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--hairline);
   }
-  .icon-btn:active { transform: scale(0.92); background: var(--bg-surface-2); }
-  .date-center { text-align: center; cursor: pointer; flex: 1; }
-  .date-center .d { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
-  .date-center .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-  .habit-row {
-    display: flex; align-items: center; gap: 10px; padding: 12px;
-    background: var(--bg-surface); border: 1px solid var(--stroke);
-    border-radius: var(--radius);
-    transition: border-color 140ms var(--ease-out), transform 90ms var(--ease-out);
-  }
-  .habit-row.is-done { border-color: color-mix(in srgb, var(--accent) 45%, var(--stroke)); }
   .check {
-    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-    border: 2px solid var(--text-muted); background: transparent;
-    color: var(--accent-on); cursor: pointer; display: grid; place-items: center;
-    font-weight: 800; font-size: 16px; touch-action: manipulation;
-    transition: transform 100ms var(--ease-out), background 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid var(--ink-3); background: transparent; color: var(--accent-ink);
+    cursor: pointer; display: grid; place-items: center; touch-action: manipulation;
+    transition: transform 110ms var(--ease), background 160ms var(--ease), border-color 160ms var(--ease);
+  }
+  .check svg {
+    width: 22px; height: 22px; stroke: currentColor; fill: none;
+    stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0; transform: scale(0.6); transition: opacity 120ms var(--ease), transform 160ms var(--ease);
   }
   .check:active { transform: scale(0.9); }
-  .check.done { border-color: var(--accent); background: var(--accent); }
-  .habit-meta { flex: 1; min-width: 0; cursor: pointer; }
+  .check.done { background: var(--accent); border-color: var(--accent); }
+  .check.done svg { opacity: 1; transform: scale(1); }
+
+  .habit-body { flex: 1; min-width: 0; cursor: pointer; }
   .habit-title {
-    font-size: 15px; font-weight: 700; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
+    font-size: 16px; font-weight: 600; letter-spacing: -0.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color 140ms var(--ease);
   }
-  .habit-title.done { color: var(--accent); }
-  .habit-sub { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
-  .arrows { display: flex; gap: 2px; }
-  .arrow-btn {
-    width: 28px; height: 32px; border: none; background: transparent;
-    color: var(--text-muted); cursor: pointer; border-radius: 8px; font-size: 14px;
-    touch-action: manipulation;
+  .habit-title.done { color: var(--ink-3); text-decoration: line-through; }
+  .habit-streak { font-size: 13px; color: var(--ink-3); margin-top: 2px; font-weight: 500; }
+
+  .reorder { display: flex; gap: 0; }
+  .reorder button {
+    width: 30px; height: 36px; border: none; background: transparent;
+    color: var(--ink-3); cursor: pointer; display: grid; place-items: center; border-radius: 8px;
   }
-  .arrow-btn:active { transform: scale(0.9); background: var(--bg-surface-2); }
-  .row { display: flex; gap: 8px; }
-  button.btn {
-    height: 46px; border-radius: 12px; border: 1px solid transparent;
-    font-weight: 700; font-size: 14px; cursor: pointer; padding: 0 16px;
-    background: var(--accent); color: var(--accent-on); flex: 1;
-    touch-action: manipulation; user-select: none;
-    transition: transform 90ms var(--ease-out), opacity 120ms var(--ease-out);
+  .reorder button:active { background: var(--surface-2); color: var(--ink); }
+  .reorder svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .actions-row { display: flex; gap: 10px; padding-top: 8px; }
+  .btn {
+    height: 48px; border-radius: 14px; border: 1px solid transparent;
+    font-size: 15px; font-weight: 600; cursor: pointer; padding: 0 18px;
+    background: var(--ink); color: var(--bg); flex: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    touch-action: manipulation; transition: transform 90ms var(--ease), opacity 120ms var(--ease);
   }
-  button.btn:active { transform: scale(0.97); }
-  button.btn.secondary {
-    background: var(--bg-surface-2); color: var(--text-primary); border-color: var(--stroke);
+  .btn:active { transform: scale(0.97); }
+  .btn.ghost { background: var(--surface-2); color: var(--ink); }
+  .btn.danger { background: transparent; color: var(--danger); border-color: var(--hairline); }
+  .btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .empty {
+    padding: 40px 8px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  button.btn.outline {
-    background: transparent; color: var(--text-primary); border-color: var(--stroke);
+  .empty .e-icon {
+    width: 56px; height: 56px; border-radius: 18px; background: var(--surface-2);
+    display: grid; place-items: center; color: var(--accent);
   }
-  button.btn.danger {
-    background: transparent; color: var(--danger); border-color: var(--danger);
+  .empty .e-icon svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .empty h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .empty p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+  /* Focus chronometer */
+  .presets {
+    display: flex; background: var(--surface); border-radius: 14px; padding: 4px;
+    border: 1px solid var(--hairline);
   }
-  button.btn.sm { height: 38px; font-size: 13px; border-radius: 10px; }
-  input[type="text"] {
-    width: 100%; height: 46px; border-radius: 12px;
-    border: 1px solid var(--stroke); background: var(--bg-surface-2);
-    color: var(--text-primary); padding: 0 12px; font-size: 16px; outline: none;
-    transition: border-color 140ms var(--ease-out);
+  .presets button {
+    flex: 1; height: 38px; border: none; border-radius: 10px;
+    background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 600;
+    cursor: pointer; touch-action: manipulation;
+    transition: background 140ms var(--ease), color 140ms var(--ease);
   }
-  input:focus { border-color: var(--accent); }
-  /* Chronometer Focus ring */
-  .ring-wrap {
-    position: relative; width: 244px; height: 244px; margin: 10px auto;
+  .presets button.active { background: var(--surface-2); color: var(--ink); }
+
+  .dial {
+    position: relative; width: 276px; height: 276px; margin: 12px auto 4px;
     display: grid; place-items: center;
   }
-  .ring-wrap svg { width: 244px; height: 244px; }
-  .ring-center {
+  .dial svg { width: 276px; height: 276px; }
+  .dial-center {
     position: absolute; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
   }
-  .ring-phase { font-size: 11px; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.08em; }
-  .ring-clock { font-size: 46px; font-weight: 800; line-height: 1.05; margin: 4px 0; letter-spacing: -0.02em; }
-  .ring-status { font-size: 11.5px; color: var(--text-muted); }
-  /* Switch */
-  .switch-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  .dial-mode {
+    font-size: 12px; font-weight: 600; color: var(--ink-3);
+    letter-spacing: 0.08em; text-transform: uppercase;
   }
-  .switch-row .t { font-size: 14.5px; font-weight: 700; }
-  .switch-row .s { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
-  .toggle { position: relative; width: 46px; height: 26px; flex-shrink: 0; }
+  .dial-time {
+    font-size: 56px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05;
+    margin-top: 2px;
+  }
+
+  .focus-controls {
+    display: flex; align-items: center; justify-content: center; gap: 20px; margin: 8px 0 4px;
+  }
+  .ctrl-sm {
+    width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--hairline);
+    background: var(--surface); color: var(--ink-2); cursor: pointer;
+    display: grid; place-items: center; touch-action: manipulation;
+    transition: transform 90ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .ctrl-sm:active { transform: scale(0.92); }
+  .ctrl-sm.on { color: var(--accent); border-color: rgba(224, 159, 62, 0.4); }
+  .ctrl-sm svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .ctrl-play {
+    width: 72px; height: 72px; border-radius: 50%; border: none;
+    background: var(--accent); color: var(--accent-ink); cursor: pointer;
+    display: grid; place-items: center; touch-action: manipulation;
+    transition: transform 100ms var(--ease), background 140ms var(--ease);
+  }
+  .ctrl-play:active { transform: scale(0.93); }
+  .ctrl-play.break { background: var(--break); }
+  .ctrl-play svg { width: 30px; height: 30px; fill: currentColor; }
+
+  .focus-stat {
+    text-align: center; font-size: 14px; font-weight: 500; color: var(--ink-2);
+    padding-top: 8px; border-top: 1px solid var(--hairline);
+  }
+
+  /* 1-Line Log */
+  input[type="text"] {
+    width: 100%; height: 48px; border-radius: 14px;
+    border: 1px solid var(--hairline); background: var(--surface);
+    color: var(--ink); padding: 0 14px; font-size: 16px; outline: none;
+    transition: border-color 140ms var(--ease);
+  }
+  input:focus { border-color: var(--accent); }
+  .dots-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px;
+    padding: 16px 0 8px; justify-items: center;
+  }
+  .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--surface-2); cursor: pointer;
+    transition: transform 90ms var(--ease), background 140ms var(--ease);
+  }
+  .dot:active { transform: scale(0.8); }
+  .dot.filled { background: var(--accent); }
+  .dot.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink-2); }
+  .win-row { padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+  .win-row .wd { font-size: 12px; color: var(--ink-3); font-weight: 600; }
+  .win-row .wt { font-size: 15px; margin-top: 2px; }
+
+  /* Settings rows — clean iOS/Things style */
+  .group {
+    background: var(--surface); border-radius: 16px;
+    border: 1px solid var(--hairline); overflow: hidden;
+  }
+  .setting {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-bottom: 1px solid var(--hairline);
+    cursor: pointer; gap: 12px;
+  }
+  .setting:last-child { border-bottom: none; }
+  .setting .lbl { display: flex; align-items: center; gap: 12px; font-size: 15.5px; font-weight: 500; }
+  .setting .lbl svg { width: 22px; height: 22px; stroke: var(--ink-2); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .setting .val { font-size: 13px; color: var(--ink-3); }
+
+  .toggle { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
   .toggle input { opacity: 0; width: 0; height: 0; }
   .slider {
-    position: absolute; inset: 0; background: var(--bg-surface-2);
-    border: 1px solid var(--stroke); border-radius: 999px; cursor: pointer;
-    transition: background 150ms var(--ease-out);
+    position: absolute; inset: 0; background: var(--surface-2);
+    border-radius: 999px; cursor: pointer; transition: background 150ms var(--ease);
   }
   .slider::before {
     content: ""; position: absolute; left: 3px; top: 3px;
-    width: 18px; height: 18px; border-radius: 50%;
-    background: var(--text-secondary); transition: transform 150ms var(--ease-out);
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink-2); transition: transform 160ms var(--ease), background 160ms var(--ease);
   }
-  .toggle input:checked + .slider { background: var(--accent); border-color: var(--accent); }
-  .toggle input:checked + .slider::before {
-    transform: translateX(20px); background: var(--accent-on);
-  }
-  /* Month dots */
-  .dots-grid {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
-    margin-top: 8px; justify-items: center;
-  }
-  .dot {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--stroke); cursor: pointer;
-    transition: transform 90ms var(--ease-out);
-  }
-  .dot:active { transform: scale(0.85); }
-  .dot.filled { background: var(--accent); }
-  .dot.today { box-shadow: 0 0 0 2.5px var(--bg-surface), 0 0 0 4.5px var(--teal); }
-  .win-item .wd { font-size: 11.5px; font-weight: 700; color: var(--accent); }
-  .win-item .wt { font-size: 14px; margin-top: 2px; }
-  /* Bottom nav */
+  .toggle input:checked + .slider { background: var(--accent); }
+  .toggle input:checked + .slider::before { transform: translateX(18px); background: var(--accent-ink); }
+
+  /* Modern bottom nav with big crisp icons */
   nav {
     display: grid; grid-template-columns: repeat(4, 1fr);
-    background: var(--bg-surface); border-top: 1px solid var(--stroke);
-    padding: 6px 4px 10px;
+    background: var(--surface); border-top: 1px solid var(--hairline);
+    padding: 8px 8px 14px;
   }
   .nav-btn {
-    border: none; background: transparent; color: var(--text-muted);
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 6px 0; cursor: pointer; font-size: 11px; font-weight: 700;
-    touch-action: manipulation; user-select: none;
-    transition: color 140ms var(--ease-out), transform 90ms var(--ease-out);
+    border: none; background: transparent; color: var(--ink-3);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 6px 0; cursor: pointer; font-size: 11px; font-weight: 600;
+    border-radius: 14px; touch-action: manipulation; user-select: none;
+    transition: color 140ms var(--ease), background 140ms var(--ease), transform 90ms var(--ease);
   }
-  .nav-btn:active { transform: scale(0.94); }
+  .nav-btn:active { transform: scale(0.92); }
   .nav-btn.active { color: var(--accent); }
-  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn svg {
+    width: 26px; height: 26px; stroke: currentColor; fill: none;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
   .toast {
-    position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
-    background: var(--text-primary); color: var(--bg-void);
-    padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-    opacity: 0; pointer-events: none; transition: opacity 180ms var(--ease-out); z-index: 50;
+    position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: var(--bg);
+    padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease); z-index: 40;
   }
   .toast.show { opacity: 1; }
-  .empty { text-align: center; padding: 24px 16px; }
-  .empty h2 { margin: 0; font-size: 16.5px; font-weight: 800; }
-  .empty p { margin: 6px 0 14px; font-size: 13px; color: var(--text-secondary); }
-  .meta-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
-  .palette-chips { display: flex; gap: 6px; margin-top: 8px; }
-  .swatch { width: 18px; height: 18px; border-radius: 6px; border: 1px solid var(--stroke); }
+  .foot-note { text-align: center; font-size: 12px; color: var(--ink-3); padding: 4px 0 0; }
 </style>
 </head>
 <body>
-<div class="phone">
+<div class="app">
   <header>
-    <div class="brand">
-      <h1>Habit &amp; Focus 2027</h1>
-      <span class="ver">v1.1.0 • Slate &amp; Amber Edition</span>
-    </div>
-    <span class="badge">Offline • Local Only</span>
+    <h1 id="pageTitle">Today</h1>
+    <span class="offline-dot">Offline</span>
   </header>
 
   <main>
-    <!-- SCREEN 1: TODAY -->
+    <!-- TODAY -->
     <section id="s-today" class="screen active">
-      <div class="card date-bar">
-        <button class="icon-btn" id="prevDate" title="Previous day">‹</button>
-        <div class="date-center" id="jumpToday" title="Jump to Today">
-          <div class="d tnum" id="dateLabel">Today</div>
-          <div class="s tnum" id="streakLabel">0/0 done • calm streak 0d</div>
+      <div class="date-strip">
+        <button class="icon-btn" id="prevDate" aria-label="Previous day">
+          <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="date-main" id="jumpToday">
+          <span class="day tnum" id="dateLabel">Today</span>
+          <span class="ratio tnum" id="ratioLabel">0/0</span>
         </div>
-        <button class="icon-btn" id="nextDate" title="Next day">›</button>
+        <button class="icon-btn" id="nextDate" aria-label="Next day">
+          <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
-      <div id="emptyState" class="card empty" style="display:none;">
-        <h2>Start calm, start small</h2>
-        <p>Add these 3 starter habits in one tap, or create your own below.</p>
-        <button class="btn" id="addStarters">Add Water, Reading &amp; Walk</button>
+      <div id="emptyState" class="empty" style="display:none;">
+        <div class="e-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </div>
+        <h2>No habits yet</h2>
+        <p>Start with three defaults or add your own.</p>
+        <button class="btn" id="addStarters" style="width:100%;">Add Water, Read, Walk</button>
       </div>
 
-      <div id="habitList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      <div class="list" id="habitList"></div>
 
-      <div class="row" style="margin-top:4px;">
-        <button class="btn outline" id="toggleArchive" style="flex:0 0 auto;">Archived</button>
-        <button class="btn" id="addHabitBtn">Add Habit</button>
+      <div class="actions-row">
+        <button class="btn ghost" id="toggleArchive" style="flex:0 0 auto;">Archived</button>
+        <button class="btn" id="addHabitBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add</span>
+        </button>
       </div>
     </section>
 
-    <!-- SCREEN 2: FOCUS -->
+    <!-- FOCUS -->
     <section id="s-focus" class="screen">
-      <div class="row">
-        <button class="btn secondary sm tnum" data-preset="25,5">25/5</button>
-        <button class="btn secondary sm tnum" data-preset="50,10">50/10</button>
-        <button class="btn outline sm" id="customPreset">Custom</button>
+      <div class="presets">
+        <button class="active tnum" data-preset="25,5">25 / 5</button>
+        <button class="tnum" data-preset="50,10">50 / 10</button>
+        <button id="customPreset">Custom</button>
       </div>
 
-      <div class="ring-wrap">
-        <svg viewBox="0 0 240 240" aria-hidden="true">
+      <div class="dial">
+        <svg viewBox="0 0 260 260" aria-hidden="true">
           <g id="dialTicks"></g>
-          <circle cx="120" cy="120" r="98" stroke="var(--stroke)" stroke-width="10" fill="none"></circle>
-          <circle id="ringArc" cx="120" cy="120" r="98" stroke="var(--accent)" stroke-width="10"
-            stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="615.75"
-            transform="rotate(-90 120 120)"></circle>
+          <circle cx="130" cy="130" r="108" stroke="var(--surface-2)" stroke-width="8" fill="none"></circle>
+          <circle id="ringArc" cx="130" cy="130" r="108" stroke="var(--accent)" stroke-width="8"
+            stroke-linecap="round" fill="none" stroke-dasharray="678.58" stroke-dashoffset="678.58"
+            transform="rotate(-90 130 130)"></circle>
         </svg>
-        <div class="ring-center">
-          <div class="ring-phase tnum" id="focusPhase">FOCUS • 25/5</div>
-          <div class="ring-clock tnum" id="timerClock">25:00</div>
-          <div class="ring-status" id="timerStatus">Ready</div>
+        <div class="dial-center">
+          <div class="dial-mode" id="focusPhase">Focus</div>
+          <div class="dial-time tnum" id="timerClock">25:00</div>
         </div>
       </div>
 
-      <div class="row">
-        <button class="btn" id="timerPrimary">Start</button>
-        <button class="btn outline" id="timerReset" style="flex:0 0 auto;">Reset</button>
+      <div class="focus-controls">
+        <button class="ctrl-sm" id="timerReset" aria-label="Reset">
+          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <button class="ctrl-play" id="timerPrimary" aria-label="Start or pause">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>
+        </button>
+        <button class="ctrl-sm on" id="tickToggle" aria-label="Toggle tick sound" title="Tick sound">
+          <svg id="tickIcon" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+        </button>
       </div>
 
-      <div class="card switch-row">
-        <div>
-          <div class="t">Keep screen awake</div>
-          <div class="s">During active focus session</div>
-        </div>
-        <label class="toggle"><input type="checkbox" id="keepAwake" checked /><span class="slider"></span></label>
-      </div>
-
-      <div class="card">
-        <div style="font-size:14.5px; font-weight:700;">Today's Focus Log</div>
-        <div id="focusSummary" class="tnum" style="font-size:13.5px; font-weight:700; color:var(--accent); margin-top:4px;">0 sessions • 0 min focused</div>
-        <div id="focusLog" class="meta-note tnum" style="margin-top:6px;">No completed sessions yet today.</div>
-      </div>
+      <div class="focus-stat tnum" id="focusSummary">0 sessions · 0 min today</div>
     </section>
 
-    <!-- SCREEN 3: 1-LINE WIN -->
+    <!-- 1-LINE LOG -->
     <section id="s-win" class="screen">
-      <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-        <div style="font-size:14.5px; font-weight:700;" id="winHeader">Today's 1-Line Win</div>
-        <input type="text" id="winInput" maxlength="200" placeholder="Aaj ka 1 win… (single line)" />
-        <button class="btn sm" id="saveWinBtn">Save Win</button>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="winInput" maxlength="200" placeholder="One win today…" />
+        <button class="btn" id="saveWinBtn" style="flex:0 0 auto; padding:0 18px;">Save</button>
       </div>
 
-      <div class="card">
-        <div style="font-size:12.5px; font-weight:700; color:var(--text-secondary);" id="monthLabel">Month Dot History</div>
+      <div>
+        <div style="font-size:13px; font-weight:600; color:var(--ink-3);" id="monthLabel">December</div>
         <div class="dots-grid" id="monthDots"></div>
       </div>
 
-      <input type="text" id="winSearch" placeholder="Search wins by word or YYYY-MM-DD…" />
-      <div id="winList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <input type="text" id="winSearch" placeholder="Search…" />
+      <div class="list" id="winList"></div>
     </section>
 
-    <!-- SCREEN 4: SAFETY -->
+    <!-- SETTINGS -->
     <section id="s-safety" class="screen">
-      <div class="card switch-row">
-        <div>
-          <div class="t">Slate Dark Mode</div>
-          <div class="s">Toggle Warm Slate Notebook &amp; Warm Paper Daylight</div>
+      <div class="group">
+        <div class="setting">
+          <div class="lbl">
+            <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span>Dark mode</span>
+          </div>
+          <label class="toggle"><input type="checkbox" id="darkModeToggle" checked /><span class="slider"></span></label>
         </div>
-        <label class="toggle"><input type="checkbox" id="darkModeToggle" checked /><span class="slider"></span></label>
-      </div>
-
-      <div class="card switch-row">
-        <div>
-          <div class="t">Local App Lock</div>
-          <div class="s">Android BiometricPrompt (PIN / pattern / biometrics)</div>
+        <div class="setting">
+          <div class="lbl">
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+            <span>Sounds &amp; tick</span>
+          </div>
+          <label class="toggle"><input type="checkbox" id="soundToggle" checked /><span class="slider"></span></label>
         </div>
-        <label class="toggle"><input type="checkbox" id="appLockToggle" /><span class="slider"></span></label>
-      </div>
-
-      <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-        <div style="font-size:14.5px; font-weight:700;">Backup &amp; Portability (SAF)</div>
-        <div id="storageStats" class="meta-note tnum">Local preview storage ready</div>
-        <button class="btn sm" id="exportJsonBtn">Export Full Backup (JSON)</button>
-        <button class="btn secondary sm" id="exportCsvBtn">Export History (Safe CSV)</button>
-      </div>
-
-      <div class="card">
-        <div style="font-size:14px; font-weight:700; color:var(--accent);">Design System &amp; Security Audit</div>
-        <p class="meta-note" style="margin:6px 0 0;">
-          Redesigned with <strong>Frontend Design + Impeccable + Emil Design Eng + Mobile-Native</strong> skills.
-          Theme: <strong>Warm Slate &amp; Brass Amber</strong> (Dark) / <strong>Warm Paper</strong> (Light).
-          Real APK: <strong>zero INTERNET permission</strong>, Room SQLite append-only log, 5 MB import cap, CWE-1236 CSV protection.
-        </p>
-        <div class="palette-chips" title="Active theme tokens">
-          <div class="swatch" style="background:var(--bg-void)"></div>
-          <div class="swatch" style="background:var(--bg-surface)"></div>
-          <div class="swatch" style="background:var(--accent)"></div>
-          <div class="swatch" style="background:var(--teal)"></div>
-          <div class="swatch" style="background:var(--text-primary)"></div>
+        <div class="setting">
+          <div class="lbl">
+            <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>App lock</span>
+          </div>
+          <label class="toggle"><input type="checkbox" id="appLockToggle" /><span class="slider"></span></label>
         </div>
       </div>
 
-      <button class="btn danger" id="deleteAllBtn">Delete All Local Data</button>
+      <div class="group">
+        <div class="setting" id="exportJsonBtn">
+          <div class="lbl">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Export JSON</span>
+          </div>
+          <span class="val tnum" id="storageStats">0 items</span>
+        </div>
+        <div class="setting" id="exportCsvBtn">
+          <div class="lbl">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+            <span>Export CSV</span>
+          </div>
+          <span class="val">Safe</span>
+        </div>
+      </div>
+
+      <button class="btn danger" id="deleteAllBtn">Delete all data</button>
+      <div class="foot-note">No internet · No account · Device only</div>
     </section>
   </main>
 
   <nav>
-    <button class="nav-btn active" data-tab="today">
-      <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+    <button class="nav-btn active" data-tab="today" data-title="Today">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
       <span>Today</span>
     </button>
-    <button class="nav-btn" data-tab="focus">
-      <svg viewBox="0 0 24 24"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>
+    <button class="nav-btn" data-tab="focus" data-title="Focus">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
       <span>Focus</span>
     </button>
-    <button class="nav-btn" data-tab="win">
+    <button class="nav-btn" data-tab="win" data-title="Log">
       <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>1-Line</span>
+      <span>Log</span>
     </button>
-    <button class="nav-btn" data-tab="safety">
-      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-      <span>Safety</span>
+    <button class="nav-btn" data-tab="safety" data-title="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
     </button>
   </nav>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
-// Draw 12 subtle chronometer dial ticks
+// ================= WEB AUDIO TACTILE SOUND ENGINE (Zero files) =================
+const Sound = (() => {
+  let ctx = null;
+  let tickFlip = false;
+  const ensure = () => {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  };
+  const enabled = () => state.sound !== false;
+  const tickOn = () => enabled() && state.tickSound !== false;
+
+  return {
+    // Crisp ascending glass/marimba chime for checking a habit
+    check() {
+      if (!enabled()) return;
+      const c = ensure(), now = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(660, now);
+      o.frequency.exponentialRampToValueAtTime(990, now + 0.06);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.22, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+      o.connect(g).connect(c.destination);
+      o.start(now); o.stop(now + 0.19);
+    },
+    // Soft muted thud for unchecking
+    uncheck() {
+      if (!enabled()) return;
+      const c = ensure(), now = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(300, now);
+      o.frequency.exponentialRampToValueAtTime(160, now + 0.07);
+      g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      o.connect(g).connect(c.destination);
+      o.start(now); o.stop(now + 0.09);
+    },
+    // Mechanical watch escapement tick-tock
+    tick() {
+      if (!tickOn()) return;
+      const c = ensure(), now = c.currentTime;
+      tickFlip = !tickFlip;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(tickFlip ? 2150 : 1650, now);
+      o.frequency.exponentialRampToValueAtTime(tickFlip ? 950 : 720, now + 0.018);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.11, now + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+      o.connect(g).connect(c.destination);
+      o.start(now); o.stop(now + 0.028);
+    },
+    // Calm singing-bowl bell when timer completes
+    bell() {
+      if (!enabled()) return;
+      const c = ensure(), now = c.currentTime;
+      [528, 1056].forEach((f, idx) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.22 : 0.07, now + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+        o.connect(g).connect(c.destination);
+        o.start(now); o.stop(now + 1.15);
+      });
+    },
+    tap() {
+      if (!enabled()) return;
+      const c = ensure(), now = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(520, now);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+      o.connect(g).connect(c.destination);
+      o.start(now); o.stop(now + 0.035);
+    }
+  };
+})();
+
+// Draw 60 fine chronometer ticks
 (function buildDialTicks() {
   const g = document.getElementById('dialTicks');
-  const cx = 120, cy = 120, inner = 80, outer = 86;
-  for (let i = 0; i < 12; i++) {
-    const rad = (i * 30 - 90) * Math.PI / 180;
+  const cx = 130, cy = 130;
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const rad = (i * 6 - 90) * Math.PI / 180;
+    const r1 = major ? 88 : 93, r2 = 98;
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', (cx + Math.cos(rad) * inner).toFixed(2));
-    line.setAttribute('y1', (cy + Math.sin(rad) * inner).toFixed(2));
-    line.setAttribute('x2', (cx + Math.cos(rad) * outer).toFixed(2));
-    line.setAttribute('y2', (cy + Math.sin(rad) * outer).toFixed(2));
-    line.setAttribute('stroke', 'var(--text-muted)');
-    line.setAttribute('stroke-width', i % 3 === 0 ? '2.2' : '1.4');
+    line.setAttribute('x1', (cx + Math.cos(rad) * r1).toFixed(2));
+    line.setAttribute('y1', (cy + Math.sin(rad) * r1).toFixed(2));
+    line.setAttribute('x2', (cx + Math.cos(rad) * r2).toFixed(2));
+    line.setAttribute('y2', (cy + Math.sin(rad) * r2).toFixed(2));
+    line.setAttribute('stroke', major ? 'var(--ink-2)' : 'var(--ink-3)');
+    line.setAttribute('stroke-width', major ? '1.8' : '1');
     line.setAttribute('stroke-linecap', 'round');
-    line.setAttribute('opacity', i % 3 === 0 ? '0.8' : '0.4');
+    line.setAttribute('opacity', major ? '0.65' : '0.28');
     g.appendChild(line);
   }
 })();
 
 const KEY = 'hf2027_preview_v1';
-const CIRC = 2 * Math.PI * 98;
+const CIRC = 2 * Math.PI * 108;
 const iso = (d) => d.toISOString().slice(0, 10);
 let selectedDate = new Date();
 let showingArchived = false;
+let lastTickSec = -1;
+
 let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
-  theme: 'dark',
-  habits: [],
-  logs: [],
-  sessions: [],
-  wins: [],
+  theme: 'dark', sound: true, tickSound: true,
+  habits: [], logs: [], sessions: [], wins: [],
   timer: { phase: 'IDLE', isBreak: false, preset: '25/5', fMin: 25, bMin: 5, dur: 25*60000, start: 0, rem: 25*60000 }
 };
+if (state.sound === undefined) state.sound = true;
+if (state.tickSound === undefined) state.tickSound = true;
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
 const toast = (m) => {
   const t = document.getElementById('toast');
   t.textContent = m; t.classList.add('show');
-  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 1800);
+  clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 1600);
 };
+
 document.documentElement.dataset.theme = state.theme;
 document.getElementById('darkModeToggle').checked = state.theme !== 'light';
+document.getElementById('soundToggle').checked = state.sound;
+document.getElementById('tickToggle').classList.toggle('on', state.tickSound && state.sound);
 
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.onclick = () => {
+    Sound.tap();
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     btn.classList.add('active');
+    document.getElementById('pageTitle').textContent = btn.dataset.title;
     document.getElementById('s-' + btn.dataset.tab).classList.add('active');
     renderAll();
   };
@@ -466,7 +622,7 @@ function completedDatesFor(hid) {
   state.logs.filter(l => l.hid === hid).forEach(l => map[l.date] = l.action === 'COMPLETE');
   return Object.keys(map).filter(d => map[d]);
 }
-function calmStreak(hid) {
+function streak(hid) {
   const set = new Set(completedDatesFor(hid));
   const cur = new Date();
   if (!set.has(iso(cur))) cur.setDate(cur.getDate() - 1);
@@ -479,73 +635,74 @@ function renderToday() {
   const dIso = iso(selectedDate);
   const isToday = dIso === iso(new Date());
   document.getElementById('dateLabel').textContent = isToday
-    ? 'Today • ' + selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
-    : selectedDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    ? selectedDate.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' })
+    : selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
   const list = state.habits.filter(h => !!h.archived === showingArchived);
-  const empty = document.getElementById('emptyState');
+  document.getElementById('emptyState').style.display = (!showingArchived && list.length === 0) ? 'flex' : 'none';
   const container = document.getElementById('habitList');
   container.innerHTML = '';
-  empty.style.display = (!showingArchived && list.length === 0) ? 'block' : 'none';
-  let doneCount = 0, bestCur = 0;
+  let doneCount = 0;
   list.forEach((h, idx) => {
-    const dates = completedDatesFor(h.id);
-    const done = dates.includes(dIso);
+    const done = completedDatesFor(h.id).includes(dIso);
     if (done) doneCount++;
-    const st = calmStreak(h.id);
-    if (st > bestCur) bestCur = st;
+    const st = streak(h.id);
     const row = document.createElement('div');
-    row.className = 'habit-row' + (done ? ' is-done' : '');
+    row.className = 'habit';
     row.innerHTML = `
-      <button class="check ${done ? 'done' : ''}" aria-label="Toggle">${done ? '✓' : ''}</button>
-      <div class="habit-meta">
+      <button class="check ${done ? 'done' : ''}" aria-label="Toggle">
+        <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </button>
+      <div class="habit-body">
         <div class="habit-title ${done ? 'done' : ''}"></div>
-        <div class="habit-sub tnum">${st > 0 ? st + 'd calm streak • ' : ''}${dates.length} total</div>
+        ${st > 0 ? `<div class="habit-streak tnum">${st}d streak</div>` : ''}
       </div>
-      <div class="arrows">
-        ${!showingArchived && idx > 0 ? '<button class="arrow-btn up">↑</button>' : ''}
-        ${!showingArchived && idx < list.length - 1 ? '<button class="arrow-btn dn">↓</button>' : ''}
+      <div class="reorder">
+        ${!showingArchived && idx > 0 ? '<button class="up" aria-label="Up"><svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button>' : ''}
+        ${!showingArchived && idx < list.length - 1 ? '<button class="dn" aria-label="Down"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>' : ''}
       </div>`;
     row.querySelector('.habit-title').textContent = h.title;
     row.querySelector('.check').onclick = () => {
       if (showingArchived) return;
+      if (!done) Sound.check(); else Sound.uncheck();
       state.logs.push({ hid: h.id, date: dIso, action: done ? 'UNDO' : 'COMPLETE', ts: Date.now() });
       save(); renderToday();
     };
-    row.querySelector('.habit-meta').onclick = () => {
+    row.querySelector('.habit-body').onclick = () => {
       const action = prompt(`Edit title (or type "archive" to ${h.archived ? 'restore' : 'archive'}):`, h.title);
       if (!action) return;
-      if (action.toLowerCase() === 'archive') { h.archived = !h.archived; }
-      else { h.title = action.trim().slice(0, 120); }
+      if (action.toLowerCase() === 'archive') h.archived = !h.archived;
+      else h.title = action.trim().slice(0, 120);
       save(); renderToday();
     };
     const up = row.querySelector('.up'), dn = row.querySelector('.dn');
-    if (up) up.onclick = () => { const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx - 1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
-    if (dn) dn.onclick = () => { const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx + 1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
+    if (up) up.onclick = () => { Sound.tap(); const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx-1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
+    if (dn) dn.onclick = () => { Sound.tap(); const a = state.habits.indexOf(h), b = state.habits.indexOf(list[idx+1]); [state.habits[a], state.habits[b]] = [state.habits[b], state.habits[a]]; save(); renderToday(); };
     container.appendChild(row);
   });
-  document.getElementById('streakLabel').textContent = showingArchived
-    ? `${list.length} archived`
-    : `${doneCount}/${list.length} done • calm streak ${bestCur}d`;
+  document.getElementById('ratioLabel').textContent = showingArchived ? `${list.length} archived` : `${doneCount}/${list.length}`;
 }
-document.getElementById('prevDate').onclick = () => { selectedDate.setDate(selectedDate.getDate() - 1); renderAll(); };
-document.getElementById('nextDate').onclick = () => { selectedDate.setDate(selectedDate.getDate() + 1); renderAll(); };
-document.getElementById('jumpToday').onclick = () => { selectedDate = new Date(); renderAll(); };
+document.getElementById('prevDate').onclick = () => { Sound.tap(); selectedDate.setDate(selectedDate.getDate() - 1); renderAll(); };
+document.getElementById('nextDate').onclick = () => { Sound.tap(); selectedDate.setDate(selectedDate.getDate() + 1); renderAll(); };
+document.getElementById('jumpToday').onclick = () => { Sound.tap(); selectedDate = new Date(); renderAll(); };
 document.getElementById('addStarters').onclick = () => {
-  ['Drink Water', 'Read 15 Minutes', 'Evening Walk'].forEach(t => state.habits.push({ id: crypto.randomUUID(), title: t, archived: false }));
-  save(); renderToday(); toast('3 starter habits added');
+  Sound.check();
+  ['Drink Water', 'Read 15 min', 'Evening Walk'].forEach(t => state.habits.push({ id: crypto.randomUUID(), title: t, archived: false }));
+  save(); renderToday();
 };
 document.getElementById('addHabitBtn').onclick = () => {
-  const t = prompt('New habit name:');
+  const t = prompt('Habit name:');
   if (!t || !t.trim()) return;
+  Sound.check();
   state.habits.push({ id: crypto.randomUUID(), title: t.trim().slice(0, 120), archived: false });
   save(); renderToday();
 };
 document.getElementById('toggleArchive').onclick = (e) => {
-  showingArchived = !showingArchived;
+  Sound.tap(); showingArchived = !showingArchived;
   e.target.textContent = showingArchived ? 'Active' : 'Archived';
   renderToday();
 };
 
+// Focus timer
 function remMs() {
   const t = state.timer;
   if (t.phase === 'RUNNING') return Math.max(0, t.dur - Math.max(0, Date.now() - t.start));
@@ -554,58 +711,78 @@ function remMs() {
 function renderFocus() {
   const t = state.timer, r = remMs();
   const s = Math.ceil(r / 1000);
+  if (t.phase === 'RUNNING' && s !== lastTickSec && s > 0) {
+    lastTickSec = s;
+    Sound.tick();
+  }
   document.getElementById('timerClock').textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-  document.getElementById('focusPhase').textContent = `${t.isBreak ? 'BREAK' : 'FOCUS'} • ${t.preset}`;
-  document.getElementById('timerPrimary').textContent = t.phase === 'RUNNING' ? 'Pause' : (t.phase === 'PAUSED' ? 'Resume' : 'Start');
-  document.getElementById('timerStatus').textContent = t.phase === 'RUNNING' ? 'Running (timestamp-accurate)' : (t.phase === 'PAUSED' ? 'Paused' : 'Ready');
+  document.getElementById('focusPhase').textContent = t.isBreak ? 'Break' : 'Focus';
+  const playBtn = document.getElementById('timerPrimary');
+  playBtn.classList.toggle('break', t.isBreak);
+  document.getElementById('playIcon').innerHTML = t.phase === 'RUNNING'
+    ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    : '<path d="M8 5.5v13l11-6.5z"/>';
   const frac = t.dur > 0 ? Math.min(1, Math.max(0, (t.dur - r) / t.dur)) : 0;
   const arc = document.getElementById('ringArc');
   arc.style.strokeDashoffset = String(CIRC * (1 - frac));
-  arc.setAttribute('stroke', t.isBreak ? 'var(--teal)' : 'var(--accent)');
+  arc.setAttribute('stroke', t.isBreak ? 'var(--break)' : 'var(--accent)');
+  document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === `${t.fMin},${t.bMin}`));
   const today = iso(new Date());
   const todays = state.sessions.filter(x => x.date === today && !x.isBreak);
   const mins = todays.reduce((a, b) => a + b.min, 0);
-  document.getElementById('focusSummary').textContent = `${todays.length} sessions • ${mins} min focused`;
-  document.getElementById('focusLog').textContent = todays.length ? todays.slice(0, 5).map(x => `• ${x.min} min (${x.preset})`).join('\n') : 'No completed sessions yet today.';
+  document.getElementById('focusSummary').textContent = `${todays.length} sessions · ${mins} min today`;
   if (t.phase === 'RUNNING' && r <= 0) {
+    Sound.bell();
     state.sessions.unshift({ date: today, min: Math.round(t.dur / 60000), preset: t.preset, isBreak: t.isBreak });
     const nextB = !t.isBreak;
     const nd = (nextB ? t.bMin : t.fMin) * 60000;
     state.timer = { ...t, phase: 'IDLE', isBreak: nextB, dur: nd, rem: nd, start: 0 };
-    save(); toast(t.isBreak ? 'Break complete' : 'Focus session saved');
+    lastTickSec = -1;
+    save(); toast(t.isBreak ? 'Break done' : 'Session saved');
   }
 }
-setInterval(() => { if (state.timer.phase === 'RUNNING') renderFocus(); }, 250);
+setInterval(() => { if (state.timer.phase === 'RUNNING') renderFocus(); }, 180);
+
 document.querySelectorAll('[data-preset]').forEach(btn => {
   btn.onclick = () => {
+    Sound.tap();
     const [f, b] = btn.dataset.preset.split(',').map(Number);
     state.timer = { phase: 'IDLE', isBreak: false, preset: `${f}/${b}`, fMin: f, bMin: b, dur: f*60000, rem: f*60000, start: 0 };
-    save(); renderFocus();
+    lastTickSec = -1; save(); renderFocus();
   };
 });
 document.getElementById('customPreset').onclick = () => {
   const f = Math.min(180, Math.max(1, Number(prompt('Focus minutes (1-180):', state.timer.fMin)) || 25));
   const b = Math.min(60, Math.max(1, Number(prompt('Break minutes (1-60):', state.timer.bMin)) || 5));
+  Sound.tap();
   state.timer = { phase: 'IDLE', isBreak: false, preset: `${f}/${b}`, fMin: f, bMin: b, dur: f*60000, rem: f*60000, start: 0 };
-  save(); renderFocus();
+  lastTickSec = -1; save(); renderFocus();
 };
 document.getElementById('timerPrimary').onclick = () => {
   const t = state.timer;
-  if (t.phase === 'RUNNING') { t.rem = remMs(); t.phase = 'PAUSED'; t.start = 0; }
-  else { t.dur = Math.max(1000, t.rem); t.start = Date.now(); t.phase = 'RUNNING'; }
+  if (t.phase === 'RUNNING') { Sound.uncheck(); t.rem = remMs(); t.phase = 'PAUSED'; t.start = 0; }
+  else { Sound.check(); t.dur = Math.max(1000, t.rem); t.start = Date.now(); t.phase = 'RUNNING'; lastTickSec = -1; }
   save(); renderFocus();
 };
 document.getElementById('timerReset').onclick = () => {
+  Sound.tap();
   const t = state.timer;
   state.timer = { ...t, phase: 'IDLE', isBreak: false, dur: t.fMin*60000, rem: t.fMin*60000, start: 0 };
-  save(); renderFocus();
+  lastTickSec = -1; save(); renderFocus();
+};
+document.getElementById('tickToggle').onclick = (e) => {
+  state.tickSound = !state.tickSound;
+  e.currentTarget.classList.toggle('on', state.tickSound && state.sound);
+  save();
+  toast(state.tickSound ? 'Tick sound on' : 'Tick sound off');
+  if (state.tickSound) Sound.tick();
 };
 
+// 1-Line Log
 function renderWins() {
   const dIso = iso(selectedDate);
   const ym = dIso.slice(0, 7);
-  document.getElementById('winHeader').textContent = dIso === iso(new Date()) ? "Today's 1-Line Win" : `1-Line Win • ${dIso}`;
-  document.getElementById('monthLabel').textContent = selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' Dot History';
+  document.getElementById('monthLabel').textContent = selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const existing = state.wins.find(w => w.date === dIso);
   document.getElementById('winInput').value = existing ? existing.text : '';
   const dots = document.getElementById('monthDots');
@@ -616,8 +793,7 @@ function renderWins() {
   for (let d = 1; d <= days; d++) {
     const el = document.createElement('div');
     el.className = 'dot' + (filled.has(d) ? ' filled' : '') + (d === selectedDate.getDate() ? ' today' : '');
-    el.title = `${ym}-${String(d).padStart(2,'0')}`;
-    el.onclick = () => { selectedDate = new Date(y, m, d); renderWins(); };
+    el.onclick = () => { Sound.tap(); selectedDate = new Date(y, m, d); renderWins(); };
     dots.appendChild(el);
   }
   const q = document.getElementById('winSearch').value.trim().toLowerCase();
@@ -627,7 +803,7 @@ function renderWins() {
   wl.innerHTML = '';
   list.forEach(w => {
     const el = document.createElement('div');
-    el.className = 'card win-item';
+    el.className = 'win-row';
     el.innerHTML = `<div class="wd tnum"></div><div class="wt"></div>`;
     el.querySelector('.wd').textContent = w.date;
     el.querySelector('.wt').textContent = w.text;
@@ -636,24 +812,33 @@ function renderWins() {
 }
 document.getElementById('saveWinBtn').onclick = () => {
   const txt = document.getElementById('winInput').value.trim().slice(0, 200);
-  if (!txt) return toast('Write one calm line first');
+  if (!txt) return;
+  Sound.check();
   const dIso = iso(selectedDate);
   const idx = state.wins.findIndex(w => w.date === dIso);
   if (idx >= 0) state.wins[idx].text = txt; else state.wins.push({ date: dIso, text: txt });
-  save(); renderWins(); toast('Saved 1-line win');
+  save(); renderWins(); toast('Saved');
 };
 document.getElementById('winSearch').oninput = () => {
   clearTimeout(window._st); window._st = setTimeout(renderWins, 150);
 };
 
+// Settings
 document.getElementById('darkModeToggle').onchange = (e) => {
+  Sound.tap();
   state.theme = e.target.checked ? 'dark' : 'light';
   document.documentElement.dataset.theme = state.theme;
   save();
 };
+document.getElementById('soundToggle').onchange = (e) => {
+  state.sound = e.target.checked;
+  document.getElementById('tickToggle').classList.toggle('on', state.sound && state.tickSound);
+  save();
+  if (state.sound) Sound.check();
+};
 function renderSafety() {
-  document.getElementById('storageStats').textContent =
-    `${state.habits.length} habits • ${state.logs.length} logs • ${state.sessions.length} focus • ${state.wins.length} wins`;
+  const total = state.habits.length + state.logs.length + state.sessions.length + state.wins.length;
+  document.getElementById('storageStats').textContent = `${total} items`;
 }
 const download = (name, text, mime) => {
   const a = document.createElement('a');
@@ -666,19 +851,22 @@ const csvCell = (v) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 document.getElementById('exportJsonBtn').onclick = () => {
-  download(`habit-focus-2027-backup-${iso(new Date())}.json`, JSON.stringify({ app: 'Habit & Focus 2027', schemaVersion: 1, data: state }, null, 2), 'application/json');
-  toast('JSON backup exported');
+  Sound.tap();
+  download(`habit-focus-backup-${iso(new Date())}.json`, JSON.stringify({ app: 'Habit & Focus 2027', schemaVersion: 1, data: state }, null, 2), 'application/json');
+  toast('JSON exported');
 };
 document.getElementById('exportCsvBtn').onclick = () => {
+  Sound.tap();
   const rows = [['Type','Date','Title','Action'], ...state.logs.map(l => ['HabitLog', l.date, (state.habits.find(h=>h.id===l.hid)||{}).title || 'Archived', l.action])];
-  download(`habit-focus-2027-history-${iso(new Date())}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
-  toast('Safe CSV exported');
+  download(`habit-focus-history-${iso(new Date())}.csv`, rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
+  toast('CSV exported');
 };
 document.getElementById('deleteAllBtn').onclick = () => {
-  if (!confirm('Delete all local preview data?')) return;
-  if (!confirm('Final confirmation: this cannot be undone.')) return;
+  if (!confirm('Delete all local data?')) return;
+  if (!confirm('Final confirmation: cannot be undone.')) return;
+  Sound.uncheck();
   state.habits = []; state.logs = []; state.sessions = []; state.wins = [];
-  save(); renderAll(); toast('All local data deleted');
+  save(); renderAll(); toast('Deleted');
 };
 
 function renderAll() { renderToday(); renderFocus(); renderWins(); renderSafety(); }
