@@ -488,19 +488,34 @@ const Sound = (() => {
   const tickOn = () => enabled() && state.tickSound !== false;
 
   return {
-    // Crisp ascending glass/marimba chime for checking a habit
+    // Joyful game-win major arpeggio (C5 → E5 → G5 → C6) for checking off a habit
     check() {
       if (!enabled()) return;
       const c = ensure(), now = c.currentTime;
-      const o = c.createOscillator(), g = c.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(660, now);
-      o.frequency.exponentialRampToValueAtTime(990, now + 0.06);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.22, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-      o.connect(g).connect(c.destination);
-      o.start(now); o.stop(now + 0.19);
+      const notes = [
+        { f: 523.25, t: 0.00, d: 0.18, v: 0.17 }, // C5
+        { f: 659.25, t: 0.06, d: 0.18, v: 0.17 }, // E5
+        { f: 783.99, t: 0.12, d: 0.22, v: 0.18 }, // G5
+        { f: 1046.5, t: 0.18, d: 0.42, v: 0.22 }, // C6 sparkle hold
+      ];
+      notes.forEach(({ f, t, d, v }) => {
+        const start = now + t;
+        const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+        o1.type = 'triangle';
+        o2.type = 'sine';
+        o1.frequency.setValueAtTime(f, start);
+        o2.frequency.setValueAtTime(f * 2, start);
+        const g2 = c.createGain();
+        g2.gain.setValueAtTime(0.28, start);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.linearRampToValueAtTime(v, start + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + d);
+        o1.connect(g);
+        o2.connect(g2).connect(g);
+        g.connect(c.destination);
+        o1.start(start); o2.start(start);
+        o1.stop(start + d + 0.02); o2.stop(start + d + 0.02);
+      });
     },
     // Soft muted thud for unchecking
     uncheck() {

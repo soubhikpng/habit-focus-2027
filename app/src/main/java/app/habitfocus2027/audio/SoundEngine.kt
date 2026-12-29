@@ -68,14 +68,29 @@ object SoundEngine {
     }
 
     private fun generateCheckChime(): ShortArray {
-        val count = (SAMPLE_RATE * 0.16).toInt()
+        // Joyful game-win major arpeggio: C5 -> E5 -> G5 -> C6 with warm bell overtone
+        val totalSec = 0.62
+        val count = (SAMPLE_RATE * totalSec).toInt()
         val out = ShortArray(count)
+        val noteFreqs = doubleArrayOf(523.25, 659.25, 783.99, 1046.50)
+        val noteStarts = doubleArrayOf(0.00, 0.06, 0.12, 0.18)
+        val noteDecays = doubleArrayOf(12.0, 12.0, 10.0, 6.2)
+        val noteVols = doubleArrayOf(0.26, 0.26, 0.28, 0.34)
+
         for (i in 0 until count) {
             val t = i.toDouble() / SAMPLE_RATE
-            val freq = if (t < 0.055) 660.0 else 990.0
-            val env = exp(-t * 24.0) * 0.42
-            val s = sin(2.0 * PI * freq * t) * 0.8 + sin(2.0 * PI * freq * 2.0 * t) * 0.2
-            out[i] = (s * env * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+            var mix = 0.0
+            for (n in noteFreqs.indices) {
+                val nt = t - noteStarts[n]
+                if (nt >= 0.0) {
+                    val f = noteFreqs[n]
+                    val attack = (nt / 0.012).coerceAtMost(1.0)
+                    val env = attack * exp(-nt * noteDecays[n]) * noteVols[n]
+                    val wave = sin(2.0 * PI * f * nt) * 0.78 + sin(2.0 * PI * f * 2.0 * nt) * 0.22
+                    mix += wave * env
+                }
+            }
+            out[i] = (mix.coerceIn(-0.98, 0.98) * Short.MAX_VALUE).toInt().toShort()
         }
         return out
     }
